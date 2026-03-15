@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vox AI Assistant</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+height:100vh;
+flex-direction:column;
+}
+
+.title{
+font-size:32px;
+margin-bottom:20px;
+}
+
+.box{
+background:#e3f2fd;
+color:black;
+padding:20px;
+border-radius:10px;
+text-align:center;
+width:300px;
+}
+
+button{
+padding:12px;
+font-size:18px;
+border:none;
+border-radius:50%;
+background:#ffd54f;
+cursor:pointer;
+}
+
+#response{
+margin-top:15px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="title">🤖 Vox AI</div>
+
+<div class="box">
+
+<div id="status">Connecting...</div>
+
+<button id="speakBtn">🎤</button>
+
+<div id="response"></div>
+
+</div>
+
+<script>
+
+const socket = new WebSocket("wss://your-render-app.onrender.com");
+
+socket.onopen = () => {
+document.getElementById("status").innerText = "Connected to Vox AI";
+};
+
+socket.onmessage = (event) => {
+
+let responseText = event.data;
+
+document.getElementById("response").innerText = responseText;
+
+let speech = new SpeechSynthesisUtterance(responseText);
+speech.lang="en-US";
+
+speechSynthesis.speak(speech);
+
+};
+
+socket.onerror = () => {
+document.getElementById("status").innerText = "Connection error";
+};
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+const recognition = new SpeechRecognition();
+
+recognition.lang="en-US";
+
+recognition.onstart = () => {
+
+document.getElementById("status").innerText="Listening...";
+
+};
+
+recognition.onresult = (event) => {
+
+let text = event.results[0][0].transcript;
+
+document.getElementById("status").innerText="Sending...";
+
+socket.send(text);
+
+};
+
+document.getElementById("speakBtn").addEventListener("click",()=>{
+
+recognition.start();
+
+});
+
+</script>
+
+</body>
+</html>
